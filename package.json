@@ -6,10 +6,16 @@
   "scripts": {
     "dev": "remotion studio src/index.ts",
     "typecheck": "tsc --noEmit",
-    "render:preview": "remotion render src/index.ts EditorialGeometricPreview out/editorial-geometric-preview.mp4",
-    "render:still": "remotion still src/index.ts EditorialGeometricPreview out/editorial-geometric-frame.png --frame=120"
+    "test:utils": "tsc --strict --target ES2022 --module commonjs --outDir .test-build src/types/audio.ts src/types/lyrics.ts src/utils/audio.ts src/utils/lyrics.ts src/utils/colors.ts src/engine/timeline.ts && node scripts/test_utils.cjs",
+    "analyze:audio": "python scripts/analyze_audio.py public/assets/audio/lari-dari-kenangan.mp3 src/data/audio-envelope.json",
+    "render:preview": "remotion render src/index.ts EditorialGeometricPreview out/editorial-geometric-preview.mp4 --codec=h264 --crf=18",
+    "render:still": "remotion still src/index.ts EditorialGeometricPreview out/editorial-geometric-frame.png --frame=120",
+    "render:master": "node scripts/render_master.mjs"
   },
   "dependencies": {
+    "@remotion/bundler": "4.0.550",
+    "@remotion/media": "4.0.550",
+    "@remotion/renderer": "4.0.550",
     "remotion": "4.0.550",
     "react": "19.3.1",
     "react-dom": "19.3.1"

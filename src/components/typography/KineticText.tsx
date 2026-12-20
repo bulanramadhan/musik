@@ -11,8 +11,8 @@ export type KineticTextProps = {
   fontWeight?: number;
   letterSpacing?: number;
   lineHeight?: number;
+  startFrame?: number;
   staggerFrames?: number;
-  durationFrames?: number;
   rise?: number;
   style?: CSSProperties;
 };
@@ -25,12 +25,12 @@ export const KineticText: FC<KineticTextProps> = ({
   fontWeight = 900,
   letterSpacing = -4,
   lineHeight = 0.95,
+  startFrame = 0,
   staggerFrames = 4,
-  durationFrames = 18,
   rise = 90,
   style,
 }) => {
-  const frame = useCurrentFrame();
+  const frame = useCurrentFrame() - startFrame;
   const { fps } = useVideoConfig();
   const words = text.trim().split(/\s+/).filter(Boolean);
   const items = mode === "line" ? [text] : words;
