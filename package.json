@@ -1,0 +1,26 @@
+{
+  "name": "musik",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Editorial Geometric music video engine built with Remotion, React, and TypeScript.",
+  "scripts": {
+    "dev": "remotion studio src/index.ts",
+    "typecheck": "tsc --noEmit",
+    "render:preview": "remotion render src/index.ts EditorialGeometricPreview out/editorial-geometric-preview.mp4",
+    "render:still": "remotion still src/index.ts EditorialGeometricPreview out/editorial-geometric-frame.png --frame=120"
+  },
+  "dependencies": {
+    "remotion": "4.0.550",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@remotion/cli": "4.0.550",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "typescript": "5.9.3"
+  },
+  "engines": {
+    "node": ">=20.18.0"
+  }
+}
