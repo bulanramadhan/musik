@@ -20,9 +20,34 @@ WORK = Path("/content/render-work")
 MASTER = "lari-dari-kenangan-master.mp4"
 DELIVERY = "lari-dari-kenangan-1080p.mp4"
 
+LOG_FILE = Path("/content/drive/MyDrive/Musik/Lari dari Kenangan/render.log")
+
 def run(args, *, cwd=None, env=None):
-    print("\n$", " ".join(map(str, args)), flush=True)
-    subprocess.run(args, cwd=cwd, env=env, check=True)
+    command = " ".join(map(str, args))
+    print("\n$", command, flush=True)
+    LOG_FILE.parent.mkdir(parents=True, exist_ok=True)
+    with LOG_FILE.open("a", encoding="utf-8") as log:
+        log.write(f"\\n$ {command}\\n")
+        log.flush()
+        process = subprocess.Popen(
+            args, cwd=cwd, env=env, stdout=subprocess.PIPE,
+            stderr=subprocess.STDOUT, text=True, bufsize=1,
+        )
+        assert process.stdout is not None
+        for line in process.stdout:
+            print(line, end="", flush=True)
+            log.write(line)
+            log.flush()
+        code = process.wait()
+    if code:
+        print(f"\\n[ERROR] Command gagal (exit {code}): {command}", flush=True)
+        print(f"[LOG] Log lengkap tersimpan di: {LOG_FILE}", flush=True)
+        try:
+            tail = LOG_FILE.read_text(encoding="utf-8", errors="replace").splitlines()[-100:]
+            print("\\n".join(tail), flush=True)
+        except OSError:
+            pass
+        raise subprocess.CalledProcessError(code, args)
 
 def main():
     global TOKEN
