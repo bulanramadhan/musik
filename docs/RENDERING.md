@@ -1,62 +1,67 @@
 # Rendering Pipeline
 
-## Target
+## Master target
 
 - Composition: `MusicVideoMaster`
-- Canvas: 2160 × 3840
+- Canvas: 2160 × 3840 (9:16)
 - Frame rate: 30 fps
 - Duration: 176 seconds / 5280 frames
-- Final container: MP4 / H.264 with AAC audio
+- Output: MP4 / H.264 with AAC audio
 
-## Checkpointed rendering
+## Prerequisites
 
-`scripts/render_master.mjs` uses the Remotion programmatic renderer:
+Install Node.js 20.18+, project dependencies, and FFmpeg/FFprobe. The source MP3 is tracked at `public/assets/audio/AUD-20260728-WA0005.mp3`.
 
-1. Bundle the Remotion entry point and select `MusicVideoMaster`.
-2. Split the full composition into ordered frame ranges (default: 900 frames / 30 seconds).
-3. Render each video chunk as H.264 transport stream and its audio as a separate AAC chunk.
-4. Enable seamless AAC chunk handling and enforce an audio track for every chunk.
-5. Verify each chunk with FFprobe, then copy it to the persistent checkpoint directory. Preserve the source recording's sample rate for AAC encoding.
-6. Use Remotion's `combineChunks()` API to create the final H.264 MP4.
-7. Verify the final duration before reporting success.
+## Prepare deterministic audio data
 
-Video and audio chunks are stored separately because they must be combined with Remotion's audio-aware stitching process. Do not concatenate the chunk files with a generic MP4 concat command.
+The checked-in 30-point envelope is a bootstrap downsample and is not suitable for smooth high-quality audio-reactive motion. Regenerate it from the source:
 
-## Recovery behavior
+```bash
+python -m pip install librosa numpy
+npm run analyze:audio
+```
 
-The Colab notebook stores verified chunks in `MyDrive/Musik/exports/render_chunks`. If a Colab session stops:
-- Run the notebook again.
-- Valid chunks are checked and skipped.
-- Missing or invalid chunks are rendered again.
-- If final stitching fails, all verified chunks remain available for another stitching attempt.
+The analyzer defaults to 0.1-second sampling, detects beats, and writes `src/data/audio-envelope.json`. Keep this generated JSON in version control so all machines render identical motion.
 
-A failed chunk is never marked complete until both its video and audio files pass duration checks.
+## Validate and render
 
-## CPU mode
+```bash
+npm install
+npm run typecheck
+npm run test:utils
+npm run render:master
+```
 
-Default and most compatible:
-- Software video encoding.
-- H.264 CRF 18.
-- Chrome headless shell.
-- Concurrency 2 to control RAM use.
+The renderer bundles the project, selects `MusicVideoMaster`, checks 2160×3840 at 30 fps, and renders 30-second chunks by default. Each video and AAC chunk is verified with FFprobe before it is accepted as a checkpoint. Remotion's `combineChunks()` stitches the audio/video chunks and the final duration is verified.
 
-## GPU mode
+## CPU and GPU modes
 
-Select `RENDER_MODE = 'gpu'` in the Colab notebook:
-- Chromium uses Chrome for Testing with the `angle-egl` OpenGL backend.
-- Hardware video encoding is requested with `if-possible`.
-- Target video bitrate: 18 Mbps.
-- If hardware encoding is unavailable, Remotion can fall back to software encoding.
+CPU compatibility mode:
 
-GPU compositing and hardware video encoding are separate capabilities. The actual runtime GPU and encoder must be verified; the notebook does not assume that a GPU is available.
+```bash
+RENDER_MODE=cpu RENDER_CONCURRENCY=2 npm run render:master
+```
 
-## Short-form highlights
+GPU acceleration request:
 
-The same renderer accepts `RENDER_COMPOSITION_ID=MusicVideoHighlightTemplate` and JSON `RENDER_INPUT_PROPS` containing `sourceStartSeconds` and `durationInSeconds: 30`. The Colab notebook reads optional entries from `src/data/highlights.json` and exports each 30-second cut to the Drive `highlights` folder. The actual start times are intentionally left empty until the song's hook/chorus ranges are selected.
+```bash
+RENDER_MODE=gpu RENDER_VIDEO_BITRATE=18M npm run render:master
+```
 
-## Operational notes
+GPU compositing and hardware encoding are separate capabilities. The renderer requests hardware acceleration where supported; it may fall back depending on the host's Chromium and encoder support. Verify actual host capabilities before relying on GPU.
 
-- Keep concurrency conservative on 4K frames; increase only after measuring RAM and GPU memory.
-- The 30-second chunk size can be lowered with `RENDER_CHUNK_FRAMES` if a Colab session runs out of memory.
-- Do not delete the Drive checkpoint directory until the final MP4 has passed metadata and playback checks.
-- The notebook copies the final MP4 to `MyDrive/Musik/exports` only after rendering and duration validation succeed. Optional 30-second highlight cuts are defined in `src/data/highlights.json` and exported under `MyDrive/Musik/exports/highlights`.
+## Recovery and tuning
+
+- `RENDER_CHUNK_FRAMES=900`: default 30-second chunks; lower this if memory is constrained.
+- `RENDER_CONCURRENCY=2`: conservative default for 4K.
+- `RENDER_CHUNK_DIR=out/render-checkpoints`: verified reusable chunks.
+- `RENDER_WORK_DIR=out/render-work`: temporary chunk files.
+- `RENDER_OUTPUT=out/lari-dari-kenangan-master.mp4`: final output.
+- `RENDER_CRF=18`: CPU H.264 quality.
+- `RENDER_VIDEO_BITRATE=18M`: GPU target bitrate.
+
+If rendering fails, valid checkpoints remain available. The renderer discards invalid/incomplete chunks and retries them on the next run. Do not delete the checkpoint directory until the final MP4 passes playback and sync inspection.
+
+## Delivery profiles
+
+The current master composition is authored at native 4K portrait. A 1080p delivery should be encoded as a downscaled derivative of the verified 4K master, preserving the same 9:16 framing and 30 fps. Do not upscale a 1080p render to claim 4K.
