@@ -9,12 +9,13 @@
 
 ## Audio analysis
 
-Run the Python analysis script in an environment with Python, NumPy, and librosa installed:
+The master render command automatically runs the Python analysis script. Install its dependencies once:
 
 ```bash
-python -m pip install librosa numpy
-npm run analyze:audio
+python -m pip install -r requirements-audio.txt
 ```
+
+To regenerate the envelope independently, run `npm run analyze:audio`.
 
 The script reads `public/assets/audio/AUD-20260728-WA0005.mp3` and writes `src/data/audio-envelope.json`.
 
@@ -78,4 +79,4 @@ A phrase can be shown as one block while selected words receive separate cues wh
 
 ## Current release gate
 
-The composition and Colab render notebook are registered, but the master audio must be placed at `MyDrive/Musik/lari-dari-kenangan.mp3` and `src/data/lyric-cues.json` must contain the approved, verified cues. The Colab notebook deliberately stops before rendering if the cue list is empty. Do not substitute the rough ASR transcript for the approved lyric master.
+The source MP3 is tracked at `public/assets/audio/AUD-20260728-WA0005.mp3`, and 34 phrase/line lyric cues are already populated. Their wording is retained, but cue boundaries still require listening verification before publication. Do not substitute rough ASR output for the approved lyric master.
