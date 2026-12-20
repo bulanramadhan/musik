@@ -73,3 +73,22 @@ The renderer validates composition dimensions, frame rate, lyric cues, audio env
 ## Release checks
 
 A successful typecheck and utility test do not equal a rendered video. The final MP4 must still be rendered and inspected for visual quality, duration, audio sync, and playback integrity. Lyric cue timestamps are currently phrase/line-level estimates and must be listened through before final publication; no word-level timing is fabricated.
+
+## Google Colab CLI from Termux
+
+The Termux launcher and Colab worker are in `tools/colab-render/`:
+
+- `tools/colab-render/render_musik.sh` — interactive Termux launcher.
+- `tools/colab-render/render_musik.py` — worker executed in the Colab runtime.
+
+Clone the production branch on Termux and run the launcher:
+
+```bash
+git clone --branch setup/remotion-foundation https://github.com/bulanramadhan/musik.git
+cd musik
+bash tools/colab-render/render_musik.sh
+```
+
+The launcher asks for a GitHub token only when the repository is private, starts or reuses a Colab CLI session, mounts Google Drive, and submits the worker. The worker checks out the selected branch in Colab, installs dependencies, validates the project, regenerates audio analysis, renders the 4K master and 1080p derivative, verifies duration/file size, and copies both MP4 files to the selected Drive folder. Render checkpoints are stored in that Drive folder.
+
+The Colab CLI commands used by the launcher must match the installed `colab` CLI version. The complete remote execution has not yet been exercised end-to-end; confirm the CLI's `new`, `status`, `drivemount`, and `exec` syntax against the installed version if a command is rejected.
