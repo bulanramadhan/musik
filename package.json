@@ -10,7 +10,9 @@
     "analyze:audio": "python scripts/analyze_audio.py public/assets/audio/AUD-20260728-WA0005.mp3 src/data/audio-envelope.json",
     "render:preview": "remotion render src/index.ts EditorialGeometricPreview out/editorial-geometric-preview.mp4 --codec=h264 --crf=18",
     "render:still": "remotion still src/index.ts EditorialGeometricPreview out/editorial-geometric-frame.png --frame=120",
-    "render:master": "node scripts/render_master.mjs"
+    "render:master": "node scripts/render_master.mjs",
+    "render:1080p": "ffmpeg -y -i out/lari-dari-kenangan-master.mp4 -vf scale=1080:1920:flags=lanczos -c:v libx264 -preset slow -crf 18 -c:a copy -movflags +faststart out/lari-dari-kenangan-1080p.mp4",
+    "render:deliveries": "npm run render:master && npm run render:1080p"
   },
   "dependencies": {
     "@remotion/bundler": "4.0.550",
