@@ -63,7 +63,7 @@ For local preview, place the master audio at:
 
 `public/assets/audio/lari-dari-kenangan.mp3`
 
-Generated audio analysis is written to `src/data/audio-envelope.json`. The approved, manually verified lyric cues belong in `src/data/lyric-cues.json`. Cue timestamps are seconds from the start of the source recording.
+Generated audio analysis is written to `src/data/audio-envelope.json`. The approved, manually verified lyric cues belong in `src/data/lyric-cues.json`. Cue timestamps are seconds from the start of the source recording. Short-form cut ranges are listed in `src/data/highlights.json` as `id` and `startSeconds` values.
 
 Keep licensed fonts and visual assets under `public/assets/fonts` and `public/assets/images`. Do not commit generated render output or temporary analysis files.
 
@@ -75,7 +75,8 @@ Open the [Final Render notebook in Google Colab](https://colab.research.google.c
 3. Installs Node.js and project dependencies.
 4. Generates the audio envelope and checks TypeScript and lyric cue data.
 5. Stops safely if verified lyric cues are still missing.
-6. Renders 30-second chunks, preserves verified checkpoints in Drive, combines audio/video with Remotion, verifies output duration, and copies the MP4 to Drive.
+6. Renders 30-second master chunks, preserves verified checkpoints in Drive, combines audio/video with Remotion, verifies output duration, and copies the MP4 to Drive.
+7. Optionally renders each 30-second highlight listed in `src/data/highlights.json`.
 
 Add a Colab secret named `GITHUB_TOKEN` with read access to this private repository. Put the original audio file `AUD-20260728-WA0005.mp3` in `MyDrive/Musik/`. The final output is copied to `MyDrive/Musik/exports`.
 
