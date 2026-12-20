@@ -30,14 +30,13 @@ The source audio is already tracked at `public/assets/audio/AUD-20260728-WA0005.
 
 ## Audio analysis
 
-The checked-in envelope is a compact bootstrap dataset. Before a quality master render, regenerate the full-resolution envelope from the tracked source audio:
+The checked-in envelope is a compact bootstrap dataset. The master render command automatically regenerates the full-resolution envelope from the tracked MP3 before rendering. Install the Python analysis dependencies once:
 
 ```bash
-python -m pip install librosa numpy
-npm run analyze:audio
+python -m pip install -r requirements-audio.txt
 ```
 
-The analysis script defaults to 100 ms samples and writes `src/data/audio-envelope.json`. Commit the regenerated JSON before rendering so previews and renders use identical deterministic data.
+The analyzer defaults to 100 ms samples and writes `src/data/audio-envelope.json`. The render command uses that generated file for deterministic audio-reactive motion.
 
 ## Render
 
