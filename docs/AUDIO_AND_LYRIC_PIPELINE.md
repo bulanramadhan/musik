@@ -16,7 +16,7 @@ python -m pip install librosa numpy
 npm run analyze:audio
 ```
 
-The script reads `public/assets/audio/lari-dari-kenangan.mp3` and writes `src/data/audio-envelope.json`.
+The script reads `public/assets/audio/AUD-20260728-WA0005.mp3` and writes `src/data/audio-envelope.json`.
 
 The output contains:
 - Recording duration and sample rate.
