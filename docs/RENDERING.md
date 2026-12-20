@@ -64,4 +64,10 @@ If rendering fails, valid checkpoints remain available. The renderer discards in
 
 ## Delivery profiles
 
-The current master composition is authored at native 4K portrait. A 1080p delivery should be encoded as a downscaled derivative of the verified 4K master, preserving the same 9:16 framing and 30 fps. Do not upscale a 1080p render to claim 4K.
+Render both deliverables in sequence:
+
+```bash
+npm run render:deliveries
+```
+
+This renders the native 2160×3840 master first, then creates a 1080×1920 derivative with FFmpeg Lanczos scaling while copying the already-encoded AAC audio. The standalone command is `npm run render:1080p`. Do not upscale a 1080p render to claim 4K.
