@@ -69,7 +69,7 @@ Keep licensed fonts and visual assets under `public/assets/fonts` and `public/as
 
 ## Final rendering in Google Colab
 
-Open `notebooks/Final_Render_Colab.ipynb` in Google Colab. See `docs/RENDERING.md` for CPU/GPU settings and checkpoint recovery. The notebook:
+Open the [Final Render notebook in Google Colab](https://colab.research.google.com/github/bulanramadhan/musik/blob/setup/remotion-foundation/notebooks/Final_Render_Colab.ipynb). See `docs/RENDERING.md` for CPU/GPU settings and checkpoint recovery. The notebook:
 1. Clones this private repository branch.
 2. Copies the source audio from Google Drive.
 3. Installs Node.js and project dependencies.
