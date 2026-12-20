@@ -262,5 +262,13 @@
     "text": "Aku bebas selamanya...",
     "mode": "line",
     "emphasis": "impact"
+  },
+  {
+    "id": "outro_vocal",
+    "start": 171.4,
+    "end": 175.3,
+    "text": "Ahhh...",
+    "mode": "word",
+    "emphasis": "accent"
   }
 ]
