@@ -55,4 +55,4 @@ GPU compositing and hardware video encoding are separate capabilities. The actua
 - Keep concurrency conservative on 4K frames; increase only after measuring RAM and GPU memory.
 - The 30-second chunk size can be lowered with `RENDER_CHUNK_FRAMES` if a Colab session runs out of memory.
 - Do not delete the Drive checkpoint directory until the final MP4 has passed metadata and playback checks.
-- The notebook copies the final MP4 to `MyDrive/Musik/exports` only after rendering and duration validation succeed.
+- The notebook copies the final MP4 to `MyDrive/Musik/exports` only after rendering and duration validation succeed. Optional 30-second highlight cuts are defined in `src/data/highlights.json` and exported under `MyDrive/Musik/exports/highlights`.
