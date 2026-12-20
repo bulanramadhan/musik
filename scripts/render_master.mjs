@@ -13,6 +13,8 @@ const concurrency = Number(process.env.RENDER_CONCURRENCY ?? 2);
 const renderMode = process.env.RENDER_MODE ?? "cpu";
 const crf = Number(process.env.RENDER_CRF ?? 18);
 const videoBitrate = process.env.RENDER_VIDEO_BITRATE ?? "18M";
+const compositionId = process.env.RENDER_COMPOSITION_ID ?? "MusicVideoMaster";
+const inputProps = JSON.parse(process.env.RENDER_INPUT_PROPS ?? "{}");
 const fpsExpected = 30;
 const audioEnvelope = JSON.parse(readFileSync(resolve(root, "src/data/audio-envelope.json"), "utf8"));
 const lyricCues = JSON.parse(readFileSync(resolve(root, "src/data/lyric-cues.json"), "utf8"));
@@ -145,10 +147,9 @@ const main = async () => {
     },
   });
 
-  const inputProps = {};
   const composition = await selectComposition({
     serveUrl,
-    id: "MusicVideoMaster",
+    id: compositionId,
     inputProps,
   });
 
@@ -159,8 +160,13 @@ const main = async () => {
     throw new Error(`Expected 2160x3840 portrait output, received ${composition.width}x${composition.height}.`);
   }
   const expectedDuration = composition.durationInFrames / composition.fps;
-  if (Math.abs(audioEnvelope.durationInSeconds - expectedDuration) > 2) {
-    throw new Error(`Audio envelope duration (${audioEnvelope.durationInSeconds}s) does not match composition (${expectedDuration}s).`);
+  const sourceStartSeconds = Number(inputProps.sourceStartSeconds ?? 0);
+  const requestedDuration = Number(inputProps.durationInSeconds ?? expectedDuration);
+  if (!Number.isFinite(sourceStartSeconds) || sourceStartSeconds < 0 || !Number.isFinite(requestedDuration) || Math.abs(requestedDuration - expectedDuration) > 0.05) {
+    throw new Error("Render inputProps contain an invalid source offset or duration.");
+  }
+  if (sourceStartSeconds + expectedDuration > audioEnvelope.durationInSeconds + 0.1) {
+    throw new Error("Requested composition range extends beyond the source audio.");
   }
 
   const totalFrames = composition.durationInFrames;
@@ -172,7 +178,7 @@ const main = async () => {
   const videoFiles = [];
   const audioFiles = [];
 
-  console.log(`Composition: ${composition.width}x${composition.height} @ ${composition.fps} fps`);
+  console.log(`Composition: ${compositionId} / ${composition.width}x${composition.height} @ ${composition.fps} fps`);
   console.log(`Frames: ${totalFrames}; chunks: ${ranges.length}; mode: ${renderMode}`);
 
   for (let index = 0; index < ranges.length; index++) {
