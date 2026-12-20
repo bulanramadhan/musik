@@ -50,6 +50,10 @@ Select `RENDER_MODE = 'gpu'` in the Colab notebook:
 
 GPU compositing and hardware video encoding are separate capabilities. The actual runtime GPU and encoder must be verified; the notebook does not assume that a GPU is available.
 
+## Short-form highlights
+
+The same renderer accepts `RENDER_COMPOSITION_ID=MusicVideoHighlightTemplate` and JSON `RENDER_INPUT_PROPS` containing `sourceStartSeconds` and `durationInSeconds: 30`. The Colab notebook reads optional entries from `src/data/highlights.json` and exports each 30-second cut to the Drive `highlights` folder. The actual start times are intentionally left empty until the song's hook/chorus ranges are selected.
+
 ## Operational notes
 
 - Keep concurrency conservative on 4K frames; increase only after measuring RAM and GPU memory.
