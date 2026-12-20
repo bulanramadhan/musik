@@ -195,7 +195,7 @@
     "id": "bridge_01",
     "start": 119.56,
     "end": 126.5,
-    "text": "Suara gema dalam kepala",
+    "text": "Suara gema",
     "mode": "phrase",
     "emphasis": "normal"
   },
@@ -203,40 +203,40 @@
     "id": "bridge_02",
     "start": 136.12,
     "end": 139.4,
-    "text": "Mulai menghilang ditelan udara",
-    "mode": "line",
+    "text": "dalam kepala",
+    "mode": "phrase",
     "emphasis": "normal"
   },
   {
     "id": "bridge_03",
     "start": 139.5,
     "end": 143,
-    "text": "Aku tak lagi takut sendirian",
+    "text": "Mulai menghilang ditelan udara",
     "mode": "line",
-    "emphasis": "accent"
+    "emphasis": "normal"
   },
   {
     "id": "bridge_04",
     "start": 143.1,
     "end": 147.1,
-    "text": "Ini saatnya aku melanjutkan jalan",
+    "text": "Aku tak lagi takut sendirian",
     "mode": "line",
     "emphasis": "accent"
   },
   {
     "id": "bridge_05",
-    "start": 147.2,
-    "end": 151,
-    "text": "Dengar detak dadaku mulai mempercepat",
+    "start": 147.132,
+    "end": 151.2,
+    "text": "Ini saatnya aku melanjutkan jalan",
     "mode": "line",
-    "emphasis": "impact"
+    "emphasis": "accent"
   },
   {
     "id": "bridge_06",
-    "start": 151.1,
-    "end": 156.7,
-    "text": "Satu dua tiga lepaskan!",
-    "mode": "phrase",
+    "start": 151.712,
+    "end": 154.49,
+    "text": "Dengar detak dadaku mulai mempercepat",
+    "mode": "line",
     "emphasis": "impact"
   },
   {
