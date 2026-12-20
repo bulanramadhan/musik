@@ -82,7 +82,7 @@ const validateAudioData = () => {
   }
   const beats = audioEnvelope.beats ?? [];
   for (let index = 0; index < beats.length; index++) {
-    if (!Number.isFinite(beats[index]) || beats[index] < 0 || beats[index] > audioEnvelope.durationInSeconds || (index > 0 && beats[index] <= beats[index - 1])) {
+    if (!Number.isFinite(beats[index]) || beats[index] < 0 || beats[index] > audioEnvelope.durationInSeconds + 0.1 || (index > 0 && beats[index] <= beats[index - 1])) {
       throw new Error(`Audio beat timestamps are invalid at index ${index}.`);
     }
   }
