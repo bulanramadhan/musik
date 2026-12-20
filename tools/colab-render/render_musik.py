@@ -25,6 +25,7 @@ def run(args, *, cwd=None, env=None):
     subprocess.run(args, cwd=cwd, env=env, check=True)
 
 def main():
+    global TOKEN
     start = time.time()
     if not Path("/content").is_dir() or not Path("/content/drive/MyDrive").is_dir():
         raise RuntimeError("Colab/Google Drive belum siap. Jalankan colab drivemount terlebih dahulu.")
