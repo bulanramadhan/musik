@@ -14,14 +14,7 @@ Install Node.js 20.18+, project dependencies, and FFmpeg/FFprobe. The source MP3
 
 ## Prepare deterministic audio data
 
-The checked-in 30-point envelope is a bootstrap downsample and is not suitable for smooth high-quality audio-reactive motion. Regenerate it from the source:
-
-```bash
-python -m pip install librosa numpy
-npm run analyze:audio
-```
-
-The analyzer defaults to 0.1-second sampling, detects beats, and writes `src/data/audio-envelope.json`. Keep this generated JSON in version control so all machines render identical motion.
+The checked-in 30-point envelope is a bootstrap downsample and is not suitable for smooth high-quality audio-reactive motion. Install the Python dependencies once with `python -m pip install -r requirements-audio.txt`. The `render:master` command automatically runs the analyzer before bundling; it regenerates `src/data/audio-envelope.json` at 0.1-second sampling from the tracked MP3.
 
 ## Validate and render
 
