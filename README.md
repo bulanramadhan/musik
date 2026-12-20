@@ -93,7 +93,7 @@ Add a Colab secret named `GITHUB_TOKEN` with read access to this private reposit
 - [x] Audio analysis script and Colab final-render workflow.
 - [x] Utility tests for timing, palette, and interpolation logic.
 - [ ] Actual dependency-backed TypeScript check and Remotion render.
-- [ ] Integrate the source audio into the Colab workflow.
+- [ ] Place the original source audio in the expected Google Drive folder.
 - [ ] Add approved lyric master and verify word/phrase timestamps.
 - [ ] Generate the real audio envelope from the master audio.
 - [ ] Choose final highlight ranges from the song structure.
