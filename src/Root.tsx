@@ -6,10 +6,16 @@ import { AUDIO_ENVELOPE, LYRIC_CUES } from "./data/project";
 import { SONG_CONFIG } from "./config/song";
 import { VIDEO_CONFIG } from "./config/video";
 
+const MASTER_DURATION_IN_FRAMES = Math.max(
+  1,
+  Math.floor(AUDIO_ENVELOPE.durationInSeconds * VIDEO_CONFIG.fps),
+);
+const MASTER_DURATION_IN_SECONDS = MASTER_DURATION_IN_FRAMES / VIDEO_CONFIG.fps;
+
 const DEFAULT_MUSIC_VIDEO_PROPS = {
   title: SONG_CONFIG.title,
   audioSrc: SONG_CONFIG.audioSrc,
-  durationInSeconds: AUDIO_ENVELOPE.durationInSeconds,
+  durationInSeconds: MASTER_DURATION_IN_SECONDS,
   sourceStartSeconds: 0,
   audioEnvelope: AUDIO_ENVELOPE,
   lyricCues: LYRIC_CUES,
@@ -39,7 +45,7 @@ export const RemotionRoot = () => {
       <Composition
         id="MusicVideoMaster"
         component={MusicVideoMaster}
-        durationInFrames={Math.floor(AUDIO_ENVELOPE.durationInSeconds * VIDEO_CONFIG.fps)}
+        durationInFrames={MASTER_DURATION_IN_FRAMES}
         fps={VIDEO_CONFIG.fps}
         width={VIDEO_CONFIG.width}
         height={VIDEO_CONFIG.height}
