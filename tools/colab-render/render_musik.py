@@ -61,6 +61,21 @@ def main():
     if tuple(map(int, node.split(".")[:2])) < (20, 18):
         raise RuntimeError(f"Node {node} terdeteksi; diperlukan Node >=20.18.0")
 
+    # Remotion's Chromium binaries require OS libraries that are not present in every
+    # fresh Colab runtime (notably libatk-1.0.so.0). Install them before launching Chrome.
+    apt = shutil.which("apt-get")
+    if not apt:
+        raise RuntimeError("apt-get tidak tersedia; tidak dapat memasang dependensi sistem Chromium.")
+    run([apt, "update", "-qq"])
+    run([
+        apt, "install", "-y", "-qq",
+        "libatk1.0-0", "libatk-bridge2.0-0", "libatspi2.0-0",
+        "libnss3", "libx11-xcb1", "libxcomposite1", "libxdamage1",
+        "libxfixes3", "libxrandr2", "libgbm1", "libasound2t64",
+        "libgtk-3-0", "libxshmfence1", "libdrm2", "libxkbcommon0",
+        "libpango-1.0-0", "libcairo2",
+    ])
+
     DRIVE.mkdir(parents=True, exist_ok=True)
     CHECKPOINTS.mkdir(parents=True, exist_ok=True)
     WORK.mkdir(parents=True, exist_ok=True)
