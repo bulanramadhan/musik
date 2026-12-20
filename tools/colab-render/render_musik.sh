@@ -33,8 +33,9 @@ read -r -p "Google Drive output [$DEFAULT_DRIVE]: " DRIVE; DRIVE="${DRIVE:-$DEFA
 echo "Mode render: 1) CPU (recommended)  2) GPU (if supported)"
 read -r -p "Pilih [1]: " MODE; MODE="${MODE:-1}"
 [[ "$MODE" == "2" ]] && RENDER_MODE="gpu" || RENDER_MODE="cpu"
-read -r -p "Concurrency [2]: " CONCURRENCY; CONCURRENCY="${CONCURRENCY:-2}"
-read -r -p "Chunk frames [300]: " CHUNK; CHUNK="${CHUNK:-300}"
+# Conservative defaults reduce Colab runtime memory pressure and improve recovery.
+read -r -p "Concurrency [1]: " CONCURRENCY; CONCURRENCY="${CONCURRENCY:-1}"
+read -r -p "Chunk frames [120]: " CHUNK; CHUNK="${CHUNK:-120}"
 
 python - "$CONFIG" "$REPO" "$BRANCH" "$GH_TOKEN" "$DRIVE" "$RENDER_MODE" "$CONCURRENCY" "$CHUNK" <<'PYCONF'
 import json, sys
