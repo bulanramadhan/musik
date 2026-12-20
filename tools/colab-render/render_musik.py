@@ -20,7 +20,7 @@ WORK = Path("/content/render-work")
 MASTER = "lari-dari-kenangan-master.mp4"
 DELIVERY = "lari-dari-kenangan-1080p.mp4"
 
-LOG_FILE = Path("/content/drive/MyDrive/Musik/Lari dari Kenangan/render.log")
+LOG_FILE = DRIVE / "render.log"
 
 def run(args, *, cwd=None, env=None):
     command = " ".join(map(str, args))
