@@ -3,24 +3,47 @@
 
 Usage:
   python scripts/analyze_audio.py input.mp3 src/data/audio-envelope.json
-
-Install requirements with:
-  python -m pip install librosa numpy
 """
 from __future__ import annotations
 
 import argparse
 import json
+import subprocess
 from pathlib import Path
 
 import librosa
 import numpy as np
 
 
+def probe_duration(source: Path) -> float:
+    """Read the container's authoritative duration instead of librosa's decoded length."""
+    result = subprocess.run(
+        [
+            "ffprobe", "-v", "error",
+            "-show_entries", "format=duration",
+            "-of", "default=noprint_wrappers=1:nokey=1",
+            source.as_posix(),
+        ],
+        check=True,
+        capture_output=True,
+        text=True,
+    )
+    duration = float(result.stdout.strip())
+    if not np.isfinite(duration) or duration <= 0:
+        raise ValueError(f"Invalid ffprobe duration for {source}: {result.stdout!r}")
+    return duration
+
+
 def analyze_audio(source: Path, destination: Path, sample_rate: int = 22050, step_seconds: float = 0.1) -> None:
     source_sample_rate = librosa.get_samplerate(source.as_posix())
     audio, sr = librosa.load(source.as_posix(), sr=sample_rate, mono=True)
-    duration = float(librosa.get_duration(y=audio, sr=sr))
+    decoded_duration = float(librosa.get_duration(y=audio, sr=sr))
+    container_duration = probe_duration(source)
+    # Use the shorter measurement: never advertise more frames than the media contains.
+    duration = min(decoded_duration, container_duration)
+    safe_sample_count = min(len(audio), int(np.floor(duration * sr)))
+    audio = audio[:safe_sample_count]
+    duration = min(duration, len(audio) / sr)
     hop_length = max(256, int(sr * step_seconds))
 
     rms = librosa.feature.rms(y=audio, frame_length=2048, hop_length=hop_length)[0]
@@ -51,6 +74,8 @@ def analyze_audio(source: Path, destination: Path, sample_rate: int = 22050, ste
 
     points = []
     for index, timestamp in enumerate(times):
+        if timestamp >= duration:
+            break
         points.append({
             "time": round(float(timestamp), 3),
             "amplitude": round(float(amplitude[index]), 4),
@@ -65,20 +90,22 @@ def analyze_audio(source: Path, destination: Path, sample_rate: int = 22050, ste
     payload = {
         "sampleRate": sr,
         "sourceSampleRate": source_sample_rate,
-        "durationInSeconds": round(duration, 3),
+        "durationInSeconds": round(duration, 6),
         "estimatedBpm": round(float(np.asarray(tempo).reshape(-1)[0]), 2),
-        "beats": [round(float(value), 3) for value in beat_times],
+        "beats": [round(float(value), 3) for value in beat_times if value < duration],
         "points": points,
         "analysis": {
             "method": "librosa-rms-and-frequency-band-energy",
             "envelopeStepSeconds": step_seconds,
+            "durationSource": "minimum-of-ffprobe-container-and-decoded-audio",
             "note": "Normalized values are relative to this recording; they are not calibrated loudness measurements.",
         },
     }
 
     destination.parent.mkdir(parents=True, exist_ok=True)
     destination.write_text(json.dumps(payload, indent=2), encoding="utf-8")
-    print(f"Duration: {duration:.2f}s")
+    print(f"Duration (decoded/container): {decoded_duration:.3f}s / {container_duration:.3f}s")
+    print(f"Duration used: {duration:.3f}s")
     print(f"Estimated BPM: {payload['estimatedBpm']}")
     print(f"Envelope points: {len(points)}")
     print(f"Saved: {destination}")
