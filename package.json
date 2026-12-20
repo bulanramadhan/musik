@@ -7,7 +7,7 @@
     "dev": "remotion studio src/index.ts",
     "typecheck": "tsc --noEmit",
     "test:utils": "tsc --strict --target ES2022 --module commonjs --outDir .test-build src/types/audio.ts src/types/lyrics.ts src/utils/audio.ts src/utils/lyrics.ts src/utils/colors.ts src/engine/timeline.ts && node scripts/test_utils.cjs",
-    "analyze:audio": "python scripts/analyze_audio.py public/assets/audio/lari-dari-kenangan.mp3 src/data/audio-envelope.json",
+    "analyze:audio": "python scripts/analyze_audio.py public/assets/audio/AUD-20260728-WA0005.mp3 src/data/audio-envelope.json",
     "render:preview": "remotion render src/index.ts EditorialGeometricPreview out/editorial-geometric-preview.mp4 --codec=h264 --crf=18",
     "render:still": "remotion still src/index.ts EditorialGeometricPreview out/editorial-geometric-frame.png --frame=120",
     "render:master": "node scripts/render_master.mjs"
