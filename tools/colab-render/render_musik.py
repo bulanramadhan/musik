@@ -4,7 +4,8 @@ from __future__ import annotations
 import json, os, shutil, subprocess, sys, time
 from pathlib import Path
 
-CONFIG = globals().get("COLAB_RENDER_CONFIG", {})
+CONFIG_PATH = Path("/content/musik-render-config.json")
+CONFIG = json.loads(CONFIG_PATH.read_text(encoding="utf-8")) if CONFIG_PATH.is_file() else {}
 try:
     Path(__file__).unlink(missing_ok=True)
 except (NameError, OSError):
@@ -21,6 +22,15 @@ MASTER = "lari-dari-kenangan-master.mp4"
 DELIVERY = "lari-dari-kenangan-1080p.mp4"
 
 LOG_FILE = DRIVE / "render.log"
+STATUS_FILE = DRIVE / "render-status.json"
+
+def write_status(state: str, message: str):
+    DRIVE.mkdir(parents=True, exist_ok=True)
+    try:
+        pid = int((DRIVE / "render-worker.pid").read_text(encoding="utf-8").strip())
+    except (OSError, ValueError):
+        pid = os.getpid()
+    STATUS_FILE.write_text(json.dumps({"state": state, "pid": pid, "message": message, "updated_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}, ensure_ascii=False), encoding="utf-8")
 
 def run(args, *, cwd=None, env=None):
     command = " ".join(map(str, args))
@@ -154,7 +164,9 @@ if __name__ == "__main__":
         main()
     except KeyboardInterrupt:
         print("Dihentikan pengguna; checkpoint render dipertahankan.")
+        write_status("failed", "Worker dihentikan oleh pengguna; checkpoint dipertahankan.")
         raise
     except Exception as exc:
         print(f"RENDER ERROR: {exc}", file=sys.stderr, flush=True)
+        write_status("failed", f"{type(exc).__name__}: {exc}")
         raise
