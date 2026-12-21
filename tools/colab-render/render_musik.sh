@@ -40,8 +40,6 @@ read -r -p "Chunk frames [120]: " CHUNK; CHUNK="${CHUNK:-120}"
 python - "$CONFIG" "$REPO" "$BRANCH" "$GH_TOKEN" "$DRIVE" "$RENDER_MODE" "$CONCURRENCY" "$CHUNK" <<'PYCONF'
 import json, sys
 keys = ("repository","branch","github_token","drive_output","render_mode","concurrency","chunk_frames")
-values = [*sys.argv[2:6], int(sys.argv[7]), int(sys.argv[8])]
-# render_mode is the sixth argument, keep it as text
 values = [*sys.argv[2:7], int(sys.argv[7]), int(sys.argv[8])]
 with open(sys.argv[1], "w", encoding="utf-8") as f:
     json.dump(dict(zip(keys, values)), f)
@@ -112,13 +110,13 @@ run_visible colab exec -s "$SESSION_NAME" -f "$BOOTSTRAP" --timeout 120
 echo "[INFO] Memantau status render. Log lengkap ada di Google Drive/render.log."
 while true; do
   sleep 15
-  if ! run_visible colab exec -s "$SESSION_NAME" -f "$POLL" --timeout 120; then
+  # One short polling request; the worker itself remains detached in Colab.
+  if ! STATUS_OUTPUT="$(colab exec -s "$SESSION_NAME" -f "$POLL" --timeout 120 2>&1)"; then
     echo "[WARN] Koneksi pemantauan terputus. Worker tetap berjalan di Colab; mencoba sambung lagi..."
     sleep 10
     continue
   fi
-  # Status is persisted on Drive; a completed/failed worker writes a terminal state.
-  STATUS_OUTPUT="$(colab exec -s "$SESSION_NAME" -f "$POLL" --timeout 120 2>&1 || true)"
+  printf '%s\\n' "$STATUS_OUTPUT"
   if printf '%s' "$STATUS_OUTPUT" | grep -q '"state": "completed"'; then
     echo "[OK] Render selesai."
     break
