@@ -158,6 +158,7 @@ def main():
         print(f"[OK] {media.name}: {duration:.2f}s, {size / 1048576:.1f} MB")
     print(f"\nRENDER SELESAI. Output: {DRIVE}")
     print(f"Waktu: {(time.time()-start)/60:.1f} menit. Checkpoint: {CHECKPOINTS}")
+    write_status("completed", "Master 4K dan delivery 1080p berhasil diverifikasi.")
 
 if __name__ == "__main__":
     try:
